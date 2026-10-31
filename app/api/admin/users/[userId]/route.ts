@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { Transaction } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import sequelize from '@/lib/db';
 import { initDatabase } from '@/lib/initDb';
 import User from '@/models/User';
@@ -18,6 +18,15 @@ import SmsSendLog from '@/models/SmsSendLog';
 import EmailOtp from '@/models/EmailOtp';
 import EmailSendLog from '@/models/EmailSendLog';
 import TrialEndLetterSend from '@/models/TrialEndLetterSend';
+import MailSend from '@/models/MailSend';
+import MailSequenceEnrollment from '@/models/MailSequenceEnrollment';
+import MailListMember from '@/models/MailListMember';
+import MailSubscriber from '@/models/MailSubscriber';
+import PartnerLedger from '@/models/PartnerLedger';
+import PartnerWithdrawal from '@/models/PartnerWithdrawal';
+import PartnerVerification from '@/models/PartnerVerification';
+import PartnerReferral from '@/models/PartnerReferral';
+import PartnerProfile from '@/models/PartnerProfile';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,6 +83,30 @@ export async function DELETE(
       await Message.destroy({ where: { topicId: topicIds }, transaction });
       await ChatTopic.destroy({ where: { id: topicIds }, transaction });
     }
+
+    // Партнёрка: ledger → withdrawals/verifications/referrals → profile
+    // (ledger может ссылаться на paymentId / withdrawalId)
+    await PartnerLedger.destroy({ where: { partnerUserId: userId }, transaction });
+    await PartnerWithdrawal.destroy({ where: { partnerUserId: userId }, transaction });
+    await PartnerVerification.destroy({ where: { partnerUserId: userId }, transaction });
+    await PartnerReferral.destroy({
+      where: {
+        [Op.or]: [{ partnerUserId: userId }, { referredUserId: userId }],
+      },
+      transaction,
+    });
+    await PartnerProfile.destroy({ where: { userId }, transaction });
+    // У других пользователей снимаем ссылку на удаляемого как на реферера
+    await User.update(
+      { referredByUserId: null },
+      { where: { referredByUserId: userId }, transaction }
+    );
+
+    // Рассылки: sends → enrollments / list members → subscriber
+    await MailSend.destroy({ where: { userId }, transaction });
+    await MailSequenceEnrollment.destroy({ where: { userId }, transaction });
+    await MailListMember.destroy({ where: { userId }, transaction });
+    await MailSubscriber.destroy({ where: { userId }, transaction });
 
     await Payment.destroy({ where: { userId }, transaction });
     await UserMemory.destroy({ where: { userId }, transaction });
