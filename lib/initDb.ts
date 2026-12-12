@@ -141,10 +141,10 @@ async function ensureAuthSchema() {
       });
     }
     if (!usersTable.getcourseId) {
+      // Без UNIQUE: на Beget у таблицы users уже лимит MySQL «max 64 keys».
       await queryInterface.addColumn('users', 'getcourseId', {
         type: DataTypes.STRING(16),
         allowNull: true,
-        unique: true,
       });
     }
     if (!usersTable.getcourseBonusGrantedAt) {

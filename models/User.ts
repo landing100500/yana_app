@@ -132,7 +132,8 @@ User.init(
     getcourseId: {
       type: DataTypes.STRING(16),
       allowNull: true,
-      unique: true,
+      // Без UNIQUE/INDEX: на Beget у users уже лимит MySQL max 64 keys.
+      // Уникальность проверяем в attachGetCourseOnRegistration.
     },
     getcourseBonusGrantedAt: {
       type: DataTypes.DATE,
