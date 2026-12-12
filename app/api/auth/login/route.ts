@@ -6,6 +6,7 @@ import User from '@/models/User';
 import Session from '@/models/Session';
 import { initDatabase } from '@/lib/initDb';
 import { isValidEmail, normalizeEmail } from '@/lib/email';
+import { tryAttachGetCourseFromRequest } from '@/lib/getcourse';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +46,10 @@ export async function POST(request: NextRequest) {
         { error: 'Неверный email или пароль' },
         { status: 401 }
       );
+    }
+
+    if (!(user as any).getcourseId) {
+      await tryAttachGetCourseFromRequest(request, user.id);
     }
 
     const token = jwt.sign(

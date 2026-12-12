@@ -6,6 +6,7 @@ import User from '@/models/User';
 import Session from '@/models/Session';
 import { initDatabase } from '@/lib/initDb';
 import { enrollNewUserInActiveSequences } from '@/lib/mail-marketing';
+import { tryAttachGetCourseFromRequest } from '@/lib/getcourse';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,6 +71,10 @@ export async function POST(request: NextRequest) {
       await enrollNewUserInActiveSequences(user.id);
     } catch (mailErr) {
       console.error('Failed to enroll user in mail sequences:', mailErr);
+    }
+
+    if (!(user as any).getcourseId) {
+      await tryAttachGetCourseFromRequest(request, user.id);
     }
 
     const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });

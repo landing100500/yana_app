@@ -131,6 +131,20 @@ export async function activatePlanForPayment(payment: Payment): Promise<Payment>
     }
   }
 
+  // После коммита: отчёт об оплате в GetCourse (идемпотентно по payment.getcourseSyncedAt)
+  if (!wasAlreadySucceeded && result.status === 'succeeded') {
+    try {
+      const { notifyGetCoursePaid } = await import('@/lib/getcourse');
+      await notifyGetCoursePaid(result);
+    } catch (error) {
+      console.error('GetCourse paid notify failed', {
+        paymentId: result.id,
+        userId: result.userId,
+        error,
+      });
+    }
+  }
+
   return result;
 }
 

@@ -16,6 +16,8 @@ interface PaymentAttributes {
   paidAt?: Date | null;
   referralPromo?: boolean;
   durationDaysOverride?: number | null;
+  /** Когда успешно отправили отчёт об оплате в GetCourse. */
+  getcourseSyncedAt?: Date | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -28,6 +30,7 @@ interface PaymentCreationAttributes
     | 'paidAt'
     | 'referralPromo'
     | 'durationDaysOverride'
+    | 'getcourseSyncedAt'
     | 'createdAt'
     | 'updatedAt'
   > {}
@@ -44,6 +47,7 @@ class Payment extends Model<PaymentAttributes, PaymentCreationAttributes> implem
   public paidAt?: Date | null;
   public referralPromo!: boolean;
   public durationDaysOverride?: number | null;
+  public getcourseSyncedAt?: Date | null;
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
 }
@@ -102,6 +106,10 @@ Payment.init(
     },
     durationDaysOverride: {
       type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: true,
+    },
+    getcourseSyncedAt: {
+      type: DataTypes.DATE,
       allowNull: true,
     },
     createdAt: {

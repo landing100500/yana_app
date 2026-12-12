@@ -35,7 +35,9 @@ PM2 автозапуск: systemd unit `pm2-app` (`pm2 startup systemd -u app --
 | Маркер деплоя | `/srv/apps/yana/DEPLOYED` (`date`, `commit`) |
 
 Переменные в `.env.local` (только имена):  
-`ADMIN_ALERTS_EMAIL`, `API_GPT`, `OPENAI_PROXY` (HTTP egress для OpenAI, напр. `http://user:pass@host:port`), `API_ID_SMS`, `API_UNISENDER_GO`, `APP_URL`, `CRON_SECRET`, `DB_HOST`, `DB_NAME`, `DB_PASSWORD`, `DB_USER`, `JWT_SECRET`, `MAIL_*`, `N8N_WEBHOOK_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NODE_ENV`, `OPENAI_*`, `SMS_RU_API_ID`, `SMTP_*`, `UNISENDER_GO_*`, `YOOKASSA_*`.
+`ADMIN_ALERTS_EMAIL`, `API_GPT`, `OPENAI_PROXY` (HTTP egress для OpenAI, напр. `http://user:pass@host:port`), `GETCOURSE_API_URL`, `GETCOURSE_API_KEY`, `GETCOURSE_PAID_GROUP_NAME`, `API_ID_SMS`, `API_UNISENDER_GO`, `APP_URL`, `CRON_SECRET`, `DB_HOST`, `DB_NAME`, `DB_PASSWORD`, `DB_USER`, `JWT_SECRET`, `MAIL_*`, `N8N_WEBHOOK_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NODE_ENV`, `OPENAI_*`, `SMS_RU_API_ID`, `SMTP_*`, `UNISENDER_GO_*`, `YOOKASSA_*`.
+
+**GetCourse:** ссылка `/?gc_id=` (5–9 цифр) → cookie → привязка к пользователю + бонус AI (настраивается в админке «GetCourse»). После успешной оплаты ЮKassa — POST в GC API, группа «Оплатил ЯСНА», email только в `addfields.real_email`.
 
 Caddy: `/etc/caddy/Caddyfile` — `encode zstd gzip` + `reverse_proxy 127.0.0.1:3000` с `Host` / `X-Forwarded-Host` / `X-Forwarded-Proto`. HTTP → HTTPS и www → apex делает Caddy.
 

@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import './globals.css';
 import PwaServiceWorkerRegister from '@/components/PwaServiceWorkerRegister';
 import ReferralCapture from '@/components/ReferralCapture';
+import GetCourseCapture from '@/components/GetCourseCapture';
 import { initDatabase } from '@/lib/initDb';
 import { getFreeAiRequestsForNewUsers } from '@/lib/free-ai-requests-settings';
 import {
@@ -50,6 +51,7 @@ export default function RootLayout({
         <PwaServiceWorkerRegister />
         <Suspense fallback={null}>
           <ReferralCapture />
+          <GetCourseCapture />
         </Suspense>
         {children}
       </body>

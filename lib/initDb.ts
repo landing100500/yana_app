@@ -140,6 +140,19 @@ async function ensureAuthSchema() {
         allowNull: true,
       });
     }
+    if (!usersTable.getcourseId) {
+      await queryInterface.addColumn('users', 'getcourseId', {
+        type: DataTypes.STRING(16),
+        allowNull: true,
+        unique: true,
+      });
+    }
+    if (!usersTable.getcourseBonusGrantedAt) {
+      await queryInterface.addColumn('users', 'getcourseBonusGrantedAt', {
+        type: DataTypes.DATE,
+        allowNull: true,
+      });
+    }
     if (!usersTable.manualPlanStatsAmountRub) {
       await queryInterface.addColumn('users', 'manualPlanStatsAmountRub', {
         type: DataTypes.DECIMAL(14, 2),
@@ -310,6 +323,12 @@ async function ensurePaymentsSchema() {
     if (!paymentsTable.durationDaysOverride) {
       await queryInterface.addColumn('payments', 'durationDaysOverride', {
         type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: true,
+      });
+    }
+    if (!paymentsTable.getcourseSyncedAt) {
+      await queryInterface.addColumn('payments', 'getcourseSyncedAt', {
+        type: DataTypes.DATE,
         allowNull: true,
       });
     }

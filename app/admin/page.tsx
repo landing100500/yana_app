@@ -10,6 +10,7 @@ import AdminMailings from './components/AdminMailings';
 import AdminTrialEnd from './components/AdminTrialEnd';
 import AdminPartner from './components/AdminPartner';
 import AdminSettings from './components/AdminSettings';
+import AdminGetCourse from './components/AdminGetCourse';
 
 interface Section {
   id: string;
@@ -20,7 +21,17 @@ interface Section {
   enabled_for_agent?: boolean;
 }
 
-type AdminView = 'training' | 'users-charts' | 'chat-history' | 'algorithms' | 'statistics' | 'mailings' | 'trial-end' | 'partner' | 'settings';
+type AdminView =
+  | 'training'
+  | 'users-charts'
+  | 'chat-history'
+  | 'algorithms'
+  | 'statistics'
+  | 'mailings'
+  | 'trial-end'
+  | 'partner'
+  | 'getcourse'
+  | 'settings';
 
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -603,6 +614,12 @@ export default function AdminPage() {
               </span>
             </button>
             <button
+              className={`${styles.sidebarItem} ${currentView === 'getcourse' ? styles.sidebarItemActive : ''}`}
+              onClick={() => setCurrentView('getcourse')}
+            >
+              GetCourse
+            </button>
+            <button
               className={`${styles.sidebarItem} ${currentView === 'settings' ? styles.sidebarItemActive : ''}`}
               onClick={() => setCurrentView('settings')}
             >
@@ -928,6 +945,8 @@ export default function AdminPage() {
             <div className={styles.adminPanel}>
               <AdminPartner />
             </div>
+          ) : currentView === 'getcourse' ? (
+            <AdminGetCourse />
           ) : currentView === 'settings' ? (
             <AdminSettings />
           ) : null}

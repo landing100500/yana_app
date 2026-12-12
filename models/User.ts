@@ -18,6 +18,10 @@ interface UserAttributes {
   freeAiRequestsUsed?: number;
   /** Лимит бесплатных AI-запросов, зафиксированный при регистрации / выдаче free. */
   freeAiRequestsLimit?: number;
+  /** ID пользователя в GetCourse (gc_id из ссылки, 5–9 цифр). */
+  getcourseId?: string | null;
+  /** Когда начислен бонус бесплатных запросов за GetCourse (идемпотентность). */
+  getcourseBonusGrantedAt?: Date | null;
   planDailySecondsUsed?: number;
   planDailyWindowDate?: string | null;
   planDailyLastTickAt?: Date | null;
@@ -45,6 +49,8 @@ class User extends Model<UserAttributes, UserCreationAttributes> implements User
   public freeMinutesUsed?: number;
   public freeAiRequestsUsed?: number;
   public freeAiRequestsLimit?: number;
+  public getcourseId?: string | null;
+  public getcourseBonusGrantedAt?: Date | null;
   public planDailySecondsUsed?: number;
   public planDailyWindowDate?: string | null;
   public planDailyLastTickAt?: Date | null;
@@ -122,6 +128,15 @@ User.init(
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,
       defaultValue: 6,
+    },
+    getcourseId: {
+      type: DataTypes.STRING(16),
+      allowNull: true,
+      unique: true,
+    },
+    getcourseBonusGrantedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
     },
     planDailySecondsUsed: {
       type: DataTypes.INTEGER.UNSIGNED,

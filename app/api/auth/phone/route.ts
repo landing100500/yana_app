@@ -6,6 +6,7 @@ import { sendEmailOtp } from '@/lib/send-email-otp';
 import User from '@/models/User';
 import { alertAdminAsync } from '@/lib/admin-alerts';
 import { attachReferralOnRegistration, REFERRAL_COOKIE_NAME } from '@/lib/partner';
+import { tryAttachGetCourseFromRequest } from '@/lib/getcourse';
 // import { sendPhoneSmsOtp } from '@/lib/send-phone-sms-otp';
 
 export async function POST(request: NextRequest) {
@@ -58,6 +59,9 @@ export async function POST(request: NextRequest) {
       } catch (attachError) {
         console.warn('Referral attach on signup OTP failed:', attachError);
       }
+    }
+    if (user && !(user as any).getcourseId) {
+      await tryAttachGetCourseFromRequest(request, user.id);
     }
 
     return NextResponse.json({

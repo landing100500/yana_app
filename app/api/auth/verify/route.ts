@@ -10,6 +10,7 @@ import { initDatabase } from '@/lib/initDb';
 import { isValidEmail, normalizeEmail } from '@/lib/email';
 import { attachReferralOnRegistration, REFERRAL_COOKIE_NAME } from '@/lib/partner';
 import { getFreeAiRequestsForNewUsers } from '@/lib/free-ai-requests-settings';
+import { tryAttachGetCourseFromRequest } from '@/lib/getcourse';
 
 export const dynamic = 'force-dynamic';
 
@@ -133,6 +134,11 @@ export async function POST(request: NextRequest) {
     const noPinYet = !user.password;
     if (wasJustCreated || (createdRecently && noPinYet && !(user as any).referredByUserId)) {
       await tryAttachReferral(request, user.id);
+    }
+
+    // GetCourse: first-touch gc_id + бонус запросов (если ещё не привязан)
+    if (wasJustCreated || createdRecently || !(user as any).getcourseId) {
+      await tryAttachGetCourseFromRequest(request, user.id);
     }
 
     const hasPin = Boolean(user.password && user.password.length > 0);
