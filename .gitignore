@@ -47,3 +47,6 @@ next-env.d.ts
 # partner KYC uploads
 /private/partner-kyc/
 
+
+# Local Supabase backup — exceeds GitHub 100MB limit
+docs/volumes.zip
