@@ -136,8 +136,13 @@ export async function POST(request: NextRequest) {
       await tryAttachReferral(request, user.id);
     }
 
-    // GetCourse: first-touch gc_id + бонус запросов (если ещё не привязан)
-    if (wasJustCreated || createdRecently || !(user as any).getcourseId) {
+    // GetCourse: first-touch техническая почта / gc_id + бонус запросов
+    if (
+      wasJustCreated ||
+      createdRecently ||
+      !(user as any).getcourseEmail ||
+      !(user as any).getcourseId
+    ) {
       await tryAttachGetCourseFromRequest(request, user.id);
     }
 

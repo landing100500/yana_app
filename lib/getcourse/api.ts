@@ -1,6 +1,9 @@
 import Payment from '@/models/Payment';
 import User from '@/models/User';
-import { normalizeGetCourseId } from '@/lib/getcourse/constants';
+import {
+  normalizeGetCourseId,
+  normalizeGetCourseTechnicalEmail,
+} from '@/lib/getcourse/constants';
 import { GETCOURSE_PAID_GROUP_DEFAULT } from '@/lib/getcourse/constants';
 
 function getApiConfig(): {
@@ -19,7 +22,7 @@ function getApiConfig(): {
 
 /**
  * После успешной оплаты: обновляет пользователя в GetCourse и добавляет в группу «Оплатил ЯСНА».
- * Email только в addfields.real_email (не в user.email), чтобы не плодить дубли.
+ * В user.email — техническая @telegram, реальный email только в addfields.real_email.
  */
 export async function notifyGetCoursePaid(payment: Payment): Promise<{
   ok: boolean;
@@ -44,17 +47,31 @@ export async function notifyGetCoursePaid(payment: Payment): Promise<{
     return { ok: false, skipped: 'user_missing' };
   }
 
+  const techEmail = normalizeGetCourseTechnicalEmail((user as any).getcourseEmail);
   const gcId = normalizeGetCourseId((user as any).getcourseId);
-  if (!gcId) {
-    return { ok: false, skipped: 'no_getcourse_id' };
+  if (!techEmail && !gcId) {
+    return { ok: false, skipped: 'no_getcourse_identity' };
   }
 
   const realEmail = String(user.email || '').trim();
+  const userPayload: Record<string, unknown> = {
+    addfields: realEmail ? { real_email: realEmail } : {},
+  };
+  // Техническая почта обязательна для update без дублей
+  if (techEmail) {
+    userPayload.email = techEmail;
+  }
+  // Legacy: id, если ещё есть
+  if (gcId) {
+    userPayload.id = Number(gcId);
+  }
+  // Fallback: если технической нет (старые юзеры) — не шлём реальный email в корень
+  if (!techEmail) {
+    return { ok: false, skipped: 'no_technical_email' };
+  }
+
   const payload: Record<string, unknown> = {
-    user: {
-      id: Number(gcId),
-      addfields: realEmail ? { real_email: realEmail } : {},
-    },
+    user: userPayload,
     system: {
       refresh_if_exists: 1,
       multiple_offers: 1,
@@ -90,10 +107,15 @@ export async function notifyGetCoursePaid(payment: Payment): Promise<{
       return { ok: false, status: res.status };
     }
 
-    // GetCourse часто отвечает JSON с success; если парсится и success=false — логируем
     try {
-      const json = JSON.parse(text) as { success?: boolean | number; error_message?: string };
-      if (json && json.success === false) {
+      const json = JSON.parse(text) as {
+        success?: boolean | number;
+        result?: { success?: boolean | number; error_message?: string };
+        error_message?: string;
+      };
+      const topFail = json && json.success === false;
+      const nestedFail = json?.result && json.result.success === false;
+      if (topFail || nestedFail) {
         console.error('GetCourse paid sync logical error', {
           paymentId: payment.id,
           body: text.slice(0, 500),

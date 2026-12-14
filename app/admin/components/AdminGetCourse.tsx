@@ -65,7 +65,7 @@ export default function AdminGetCourse() {
       setBonus(value);
       setDraft(String(value));
       setNotice(
-        'Сохранено. Бонус начисляется один раз при первой привязке gc_id к пользователю.'
+        'Сохранено. Бонус начисляется один раз при первой привязке GetCourse к пользователю.'
       );
     } catch {
       setError('Ошибка сети');
@@ -78,9 +78,11 @@ export default function AdminGetCourse() {
     <div className={styles.adminPanel}>
       <h1 className={styles.title}>GetCourse</h1>
       <p className={styles.subtitle}>
-        Интеграция с воронкой GetCourse: параметр <code>?gc_id=</code> (5–9 цифр) сохраняется до
-        регистрации, при привязке к аккаунту начисляются бонусные бесплатные запросы к ИИ. После
-        успешной оплаты в Ясне пользователь добавляется в группу «{paidGroupName}».
+        Интеграция с воронкой GetCourse: ссылка{' '}
+        <code>https://yasna.chat/chat?email=name@telegram</code> (техническая почта) сохраняется до
+        регистрации; при привязке к аккаунту начисляются бонусные бесплатные запросы к ИИ. После
+        успешной оплаты в Ясне в GC уходит техническая почта в <code>user.email</code>, реальная — в{' '}
+        <code>addfields.real_email</code>, группа «{paidGroupName}».
       </p>
 
       <div className={styles.section}>
@@ -90,7 +92,7 @@ export default function AdminGetCourse() {
           htmlFor="gc-free-bonus"
           style={{ display: 'block', marginBottom: '0.5rem' }}
         >
-          Сколько бесплатных AI-запросов начислить при первом gc_id
+          Сколько бесплатных AI-запросов начислить при первом переходе из GetCourse
         </label>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <input
@@ -125,10 +127,11 @@ export default function AdminGetCourse() {
         <p className={styles.hint}>
           {apiConfigured
             ? 'GETCOURSE_API_URL и GETCOURSE_API_KEY заданы в окружении — отчёт об оплате будет уходить в GetCourse.'
-            : 'В окружении не заданы GETCOURSE_API_URL / GETCOURSE_API_KEY — начисление бонуса по gc_id работает, отчёт об оплате в GC отключён.'}
+            : 'В окружении не заданы GETCOURSE_API_URL / GETCOURSE_API_KEY — начисление бонуса за переход работает, отчёт об оплате в GC отключён.'}
         </p>
         <p className={styles.hint}>
-          Пример ссылки из бота: <code>https://yasna.chat/?gc_id=123456789</code>
+          Пример ссылки из бота:{' '}
+          <code>https://yasna.chat/chat?email=khor_spec@telegram</code>
         </p>
       </div>
     </div>

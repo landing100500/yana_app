@@ -147,6 +147,12 @@ async function ensureAuthSchema() {
         allowNull: true,
       });
     }
+    if (!usersTable.getcourseEmail) {
+      await queryInterface.addColumn('users', 'getcourseEmail', {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      });
+    }
     if (!usersTable.getcourseBonusGrantedAt) {
       await queryInterface.addColumn('users', 'getcourseBonusGrantedAt', {
         type: DataTypes.DATE,

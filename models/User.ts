@@ -18,8 +18,10 @@ interface UserAttributes {
   freeAiRequestsUsed?: number;
   /** Лимит бесплатных AI-запросов, зафиксированный при регистрации / выдаче free. */
   freeAiRequestsLimit?: number;
-  /** ID пользователя в GetCourse (gc_id из ссылки, 5–9 цифр). */
+  /** ID пользователя в GetCourse (gc_id из ссылки, 5–9 цифр, legacy). */
   getcourseId?: string | null;
+  /** Техническая почта GC вида name@telegram (из ссылки ?email=). */
+  getcourseEmail?: string | null;
   /** Когда начислен бонус бесплатных запросов за GetCourse (идемпотентность). */
   getcourseBonusGrantedAt?: Date | null;
   planDailySecondsUsed?: number;
@@ -50,6 +52,7 @@ class User extends Model<UserAttributes, UserCreationAttributes> implements User
   public freeAiRequestsUsed?: number;
   public freeAiRequestsLimit?: number;
   public getcourseId?: string | null;
+  public getcourseEmail?: string | null;
   public getcourseBonusGrantedAt?: Date | null;
   public planDailySecondsUsed?: number;
   public planDailyWindowDate?: string | null;
@@ -134,6 +137,10 @@ User.init(
       allowNull: true,
       // Без UNIQUE/INDEX: на Beget у users уже лимит MySQL max 64 keys.
       // Уникальность проверяем в attachGetCourseOnRegistration.
+    },
+    getcourseEmail: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
     },
     getcourseBonusGrantedAt: {
       type: DataTypes.DATE,
