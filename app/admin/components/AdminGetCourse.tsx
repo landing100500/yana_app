@@ -79,10 +79,10 @@ export default function AdminGetCourse() {
       <h1 className={styles.title}>GetCourse</h1>
       <p className={styles.subtitle}>
         Интеграция с воронкой GetCourse: ссылка{' '}
-        <code>https://yasna.chat/chat?email=name@telegram</code> (техническая почта) сохраняется до
+        <code>https://yasna.chat/?gc_id=123456789</code> (ID пользователя, 5–9 цифр) сохраняется до
         регистрации; при привязке к аккаунту начисляются бонусные бесплатные запросы к ИИ. После
-        успешной оплаты в Ясне в GC уходит техническая почта в <code>user.email</code>, реальная — в{' '}
-        <code>addfields.real_email</code>, группа «{paidGroupName}».
+        успешной оплаты в Ясне пользователь добавляется в группу «{paidGroupName}» по этому ID
+        (без email).
       </p>
 
       <div className={styles.section}>
@@ -130,8 +130,7 @@ export default function AdminGetCourse() {
             : 'В окружении не заданы GETCOURSE_API_URL / GETCOURSE_API_KEY — начисление бонуса за переход работает, отчёт об оплате в GC отключён.'}
         </p>
         <p className={styles.hint}>
-          Пример ссылки из бота:{' '}
-          <code>https://yasna.chat/chat?email=khor_spec@telegram</code>
+          Пример ссылки из бота: <code>https://yasna.chat/?gc_id=256655879</code>
         </p>
       </div>
     </div>

@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
       console.error('Failed to enroll user in mail sequences:', mailErr);
     }
 
-    if (!(user as any).getcourseEmail || !(user as any).getcourseId) {
+    if (!(user as any).getcourseId) {
       await tryAttachGetCourseFromRequest(request, user.id);
     }
 

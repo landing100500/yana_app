@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
         console.warn('Referral attach on signup OTP failed:', attachError);
       }
     }
-    if (user && (!(user as any).getcourseEmail || !(user as any).getcourseId)) {
+    if (user && !(user as any).getcourseId) {
       await tryAttachGetCourseFromRequest(request, user.id);
     }
 

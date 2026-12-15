@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!(user as any).getcourseEmail || !(user as any).getcourseId) {
+    if (!(user as any).getcourseId) {
       await tryAttachGetCourseFromRequest(request, user.id);
     }
 

@@ -1,10 +1,9 @@
 import Payment from '@/models/Payment';
 import User from '@/models/User';
 import {
+  GETCOURSE_PAID_GROUP_DEFAULT,
   normalizeGetCourseId,
-  normalizeGetCourseTechnicalEmail,
 } from '@/lib/getcourse/constants';
-import { GETCOURSE_PAID_GROUP_DEFAULT } from '@/lib/getcourse/constants';
 
 function getApiConfig(): {
   url: string;
@@ -21,8 +20,11 @@ function getApiConfig(): {
 }
 
 /**
- * После успешной оплаты: обновляет пользователя в GetCourse и добавляет в группу «Оплатил ЯСНА».
- * В user.email — техническая @telegram, реальный email только в addfields.real_email.
+ * После успешной оплаты: добавляет пользователя GetCourse в группу «Оплатил ЯСНА» по gc_id.
+ *
+ * Классический API: action=update + user.id + group_name
+ * (https://getcourse.ru/help/api — «Управление группами пользователя»).
+ * Email/phone не нужны. Важно: GC выставит пользователю ровно перечисленные группы.
  */
 export async function notifyGetCoursePaid(payment: Payment): Promise<{
   ok: boolean;
@@ -47,41 +49,21 @@ export async function notifyGetCoursePaid(payment: Payment): Promise<{
     return { ok: false, skipped: 'user_missing' };
   }
 
-  const techEmail = normalizeGetCourseTechnicalEmail((user as any).getcourseEmail);
   const gcId = normalizeGetCourseId((user as any).getcourseId);
-  if (!techEmail && !gcId) {
-    return { ok: false, skipped: 'no_getcourse_identity' };
+  if (!gcId) {
+    return { ok: false, skipped: 'no_getcourse_id' };
   }
 
-  const realEmail = String(user.email || '').trim();
-  const userPayload: Record<string, unknown> = {
-    addfields: realEmail ? { real_email: realEmail } : {},
-  };
-  // Техническая почта обязательна для update без дублей
-  if (techEmail) {
-    userPayload.email = techEmail;
-  }
-  // Legacy: id, если ещё есть
-  if (gcId) {
-    userPayload.id = Number(gcId);
-  }
-  // Fallback: если технической нет (старые юзеры) — не шлём реальный email в корень
-  if (!techEmail) {
-    return { ok: false, skipped: 'no_technical_email' };
-  }
-
-  const payload: Record<string, unknown> = {
-    user: userPayload,
-    system: {
-      refresh_if_exists: 1,
-      multiple_offers: 1,
+  const payload = {
+    user: {
+      id: Number(gcId),
+      group_name: [config.groupName],
     },
-    group_name: [config.groupName],
   };
 
   const paramsBase64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64');
   const body = new URLSearchParams();
-  body.set('action', 'add');
+  body.set('action', 'update');
   body.set('key', config.key);
   body.set('params', paramsBase64);
 
@@ -101,6 +83,7 @@ export async function notifyGetCoursePaid(payment: Payment): Promise<{
     if (!res.ok) {
       console.error('GetCourse paid sync HTTP error', {
         paymentId: payment.id,
+        gcId,
         status: res.status,
         body: text.slice(0, 500),
       });
@@ -118,6 +101,7 @@ export async function notifyGetCoursePaid(payment: Payment): Promise<{
       if (topFail || nestedFail) {
         console.error('GetCourse paid sync logical error', {
           paymentId: payment.id,
+          gcId,
           body: text.slice(0, 500),
         });
         return { ok: false, status: res.status };
@@ -130,7 +114,11 @@ export async function notifyGetCoursePaid(payment: Payment): Promise<{
     await payment.save();
     return { ok: true, status: res.status };
   } catch (error) {
-    console.error('GetCourse paid sync failed', { paymentId: payment.id, error });
+    console.error('GetCourse paid sync failed', {
+      paymentId: payment.id,
+      gcId,
+      error,
+    });
     return { ok: false };
   } finally {
     clearTimeout(timeout);

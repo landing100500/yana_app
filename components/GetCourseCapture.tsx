@@ -5,8 +5,8 @@ import { useSearchParams } from 'next/navigation';
 
 /**
  * Ловит ссылку из GetCourse:
- * - новый формат: /chat?email=name@telegram
- * - legacy: ?gc_id=123456789
+ * - основной формат: /?gc_id=123456789 (5–9 цифр)
+ * - запасной: /chat?email=name@telegram
  */
 export default function GetCourseCapture() {
   const searchParams = useSearchParams();
@@ -25,7 +25,7 @@ export default function GetCourseCapture() {
 
     if (!isTechnical && !hasGcId) return;
 
-    const key = `yana_gc_captured_${isTechnical ? email : digits}`;
+    const key = `yana_gc_captured_${hasGcId ? digits : email}`;
     try {
       if (sessionStorage.getItem(key) === '1') return;
       sessionStorage.setItem(key, '1');
@@ -34,8 +34,8 @@ export default function GetCourseCapture() {
     }
 
     const body: Record<string, string> = {};
-    if (isTechnical) body.email = email;
     if (hasGcId) body.gc_id = digits;
+    if (isTechnical) body.email = email;
 
     void fetch('/api/getcourse/capture', {
       method: 'POST',
