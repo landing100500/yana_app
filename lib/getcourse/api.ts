@@ -22,9 +22,9 @@ function getApiConfig(): {
 /**
  * После успешной оплаты: добавляет пользователя GetCourse в группу «Оплатил ЯСНА» по gc_id.
  *
- * Классический API: action=update + user.id + group_name
+ * Классический API: action=update + user.id + group_name (+ addfields.real_email).
  * (https://getcourse.ru/help/api — «Управление группами пользователя»).
- * Email/phone не нужны. Важно: GC выставит пользователю ровно перечисленные группы.
+ * Идентификация по gc_id, без user.email. Важно: GC выставит ровно перечисленные группы.
  */
 export async function notifyGetCoursePaid(payment: Payment): Promise<{
   ok: boolean;
@@ -54,12 +54,17 @@ export async function notifyGetCoursePaid(payment: Payment): Promise<{
     return { ok: false, skipped: 'no_getcourse_id' };
   }
 
-  const payload = {
-    user: {
-      id: Number(gcId),
-      group_name: [config.groupName],
-    },
+  const realEmail = String(user.email || '').trim();
+  const userPayload: Record<string, unknown> = {
+    id: Number(gcId),
+    group_name: [config.groupName],
   };
+  // Реальная почта Ясны — только в доп. поле, не в user.email
+  if (realEmail) {
+    userPayload.addfields = { real_email: realEmail };
+  }
+
+  const payload = { user: userPayload };
 
   const paramsBase64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64');
   const body = new URLSearchParams();

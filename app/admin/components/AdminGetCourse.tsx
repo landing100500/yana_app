@@ -81,8 +81,8 @@ export default function AdminGetCourse() {
         Интеграция с воронкой GetCourse: ссылка{' '}
         <code>https://yasna.chat/?gc_id=123456789</code> (ID пользователя, 5–9 цифр) сохраняется до
         регистрации; при привязке к аккаунту начисляются бонусные бесплатные запросы к ИИ. После
-        успешной оплаты в Ясне пользователь добавляется в группу «{paidGroupName}» по этому ID
-        (без email).
+        успешной оплаты в Ясне пользователь добавляется в группу «{paidGroupName}» по этому ID;
+        реальная почта уходит в <code>addfields.real_email</code>.
       </p>
 
       <div className={styles.section}>
